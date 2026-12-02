@@ -122,7 +122,6 @@ class Monster_Maintenance_Mode {
 			'text_color'              => '#f8fafc',
 			'accent_color'            => '#3b82f6',
 			'use_custom_colors'       => 0,
-			'custom_css'              => '',
 			'countdown_enabled'       => 1,
 			'countdown_end'           => gmdate( 'Y-m-d\TH:i', strtotime( '+7 days' ) ),
 			'auto_disable'            => 1,
@@ -423,7 +422,6 @@ class Monster_Maintenance_Mode {
 		$clean['bg_image']                = isset( $input['bg_image'] ) ? esc_url_raw( $input['bg_image'] ) : '';
 		$clean['text_color']              = ! empty( $input['text_color'] ) ? sanitize_hex_color( $input['text_color'] ) : $defaults['text_color'];
 		$clean['accent_color']            = ! empty( $input['accent_color'] ) ? sanitize_hex_color( $input['accent_color'] ) : $defaults['accent_color'];
-		$clean['custom_css']              = isset( $input['custom_css'] ) ? sanitize_textarea_field( wp_strip_all_tags( $input['custom_css'], false ) ) : '';
 		$clean['countdown_end']           = isset( $input['countdown_end'] ) ? sanitize_text_field( $input['countdown_end'] ) : $defaults['countdown_end'];
 		$clean['subscribe_text']          = isset( $input['subscribe_text'] ) ? sanitize_text_field( $input['subscribe_text'] ) : $defaults['subscribe_text'];
 		$clean['social_facebook']         = isset( $input['social_facebook'] ) ? esc_url_raw( $input['social_facebook'] ) : '';
@@ -922,8 +920,6 @@ class Monster_Maintenance_Mode {
 			$neon_bg_css  = 'background: radial-gradient(circle at center, #240046 0%, #090014 80%);';
 		}
 
-		$custom_css = wp_strip_all_tags( $settings['custom_css'] );
-
 		return ':root {
 			--bg-color: ' . esc_attr( $bg_color ) . ';
 			--text-color: ' . esc_attr( $text_color ) . ';
@@ -1047,8 +1043,7 @@ class Monster_Maintenance_Mode {
 			.mmmode-container { padding: 32px 20px !important; }
 			.mmmode-form { flex-direction: column; }
 			.mmmode-countdown { grid-template-columns: repeat(2, 1fr); }
-		}
-		' . $custom_css;
+		}';
 	}
 
 	/**
@@ -1184,7 +1179,6 @@ class Monster_Maintenance_Mode {
 
 		$end_timestamp = ! empty( $settings['countdown_end'] ) ? strtotime( $settings['countdown_end'] ) * 1000 : 0;
 
-		// Register and enqueue standalone styles and scripts via WP APIs.
 		wp_register_style( 'mmmode-frontend', false, array(), '2.2.0' );
 		wp_enqueue_style( 'mmmode-frontend' );
 		wp_add_inline_style( 'mmmode-frontend', $this->get_maintenance_css( $settings, $bg_color, $text_color, $accent_color ) );
@@ -1534,12 +1528,6 @@ class Monster_Maintenance_Mode {
 								<input type="url" id="mmmode_bg_image" name="<?php echo esc_attr( $this->option_name ); ?>[bg_image]" value="<?php echo esc_url( $settings['bg_image'] ); ?>" class="regular-text">
 								<button type="button" class="button" id="mmmode_upload_btn"><?php esc_html_e( 'Select Image', 'monster-maintenance-mode' ); ?></button>
 								<p class="description"><?php esc_html_e( 'Optional fullscreen background image (applies a dark overlay automatically).', 'monster-maintenance-mode' ); ?></p>
-							</td>
-						</tr>
-						<tr>
-							<th scope="row"><?php esc_html_e( 'Custom CSS', 'monster-maintenance-mode' ); ?></th>
-							<td>
-								<textarea name="<?php echo esc_attr( $this->option_name ); ?>[custom_css]" rows="3" class="large-text code" placeholder=".mmmode-container { border-radius: 0; }"><?php echo esc_textarea( $settings['custom_css'] ); ?></textarea>
 							</td>
 						</tr>
 					</table>
